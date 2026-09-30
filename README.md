@@ -1,0 +1,2 @@
+# word-level-feature-extractor
+A tool that extracts 7 features that impact reading difficulty from words.
