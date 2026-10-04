@@ -1,5 +1,6 @@
 import pronouncing
 from pronunciation import get_pronunciation_breakdown
+from wordfreq import zipf_frequency  # gen-english freq score
 
 # Function to check if a word is long (6 or more letters)
 def word_length(word):
@@ -66,3 +67,12 @@ def get_homophones(word):
         if word in homophones:
             homophones.remove(word)
     return len(homophones) > 0, homophones
+
+UNCOMMON_CUTOFF = 3.5 # zipf = word freq score, 0 rare to 7 common; below this = uncommon
+
+# Function for checking if a word is uncommon in everyday english
+def uncommon_word(word):
+    #get gen-engl freq score for the word
+    zipf = zipf_frequency(word, "en")
+    #only keep the words that arent as common in everyday english
+    return zipf < UNCOMMON_CUTOFF, round(zipf, 2)
