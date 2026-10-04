@@ -1,18 +1,13 @@
-import pronouncing
-from feature_extraction_functions import word_length, difficult_orthography, vowel_digraph, consonant_digraph, get_pronunciation, get_pronunciation_breakdown
+from feature_extraction_functions import word_length, difficult_orthography, vowel_digraph, consonant_digraph, silent_letters
 
-test_word = "example"
+test_word = "knight"
 
 def main():
-    print(word_length(test_word))
-    print(difficult_orthography(test_word))
-    print(vowel_digraph("Eager"))
-    print(vowel_digraph("Beautiful"))
-    print(consonant_digraph("Photo"))
-    print(consonant_digraph("Which"))
-    print(consonant_digraph("Shacking"))
-    print(get_pronunciation(test_word))
-    print(get_pronunciation_breakdown(test_word))
+    print(f"Long word: {word_length(test_word)}")
+    print(f"Difficult orthography: {difficult_orthography(test_word)}")
+    print(f"Vowel digraph: {vowel_digraph(test_word)}")
+    print(f"Consonant digraph: {consonant_digraph(test_word)}")
+    print(f"Silent letters: {silent_letters(test_word)}")
 
 if __name__ == "__main__":
     main()
