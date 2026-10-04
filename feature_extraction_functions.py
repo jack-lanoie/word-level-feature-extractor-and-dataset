@@ -56,7 +56,7 @@ def silent_letters(word):
     for i in range(len(word)):
         if i not in pronounced_letter_positions:
             silent_letters.append((word[i], i))
-    return silent_letters
+    return len(silent_letters) > 0, silent_letters
 
 def get_homophones(word):
     pronunciations = pronouncing.phones_for_word(word)
@@ -65,4 +65,4 @@ def get_homophones(word):
         # Remove the original word from the list of homophones
         if word in homophones:
             homophones.remove(word)
-    return homophones
+    return len(homophones) > 0, homophones

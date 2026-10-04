@@ -1,6 +1,6 @@
 from feature_extraction_functions import word_length, difficult_orthography, vowel_digraph, consonant_digraph, silent_letters, get_homophones
 
-test_word = "knight"
+test_word = "cheque"
 
 def main():
     print(f"Long word: {word_length(test_word)}")
