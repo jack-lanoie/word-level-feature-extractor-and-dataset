@@ -1,3 +1,4 @@
+import pronouncing
 from pronunciation import get_pronunciation_breakdown
 
 # Function to check if a word is long (6 or more letters)
@@ -56,3 +57,12 @@ def silent_letters(word):
         if i not in pronounced_letter_positions:
             silent_letters.append((word[i], i))
     return silent_letters
+
+def get_homophones(word):
+    pronunciations = pronouncing.phones_for_word(word)
+    for pronunciation in pronunciations:
+        homophones = pronouncing.search(f"^{pronunciation}$")
+        # Remove the original word from the list of homophones
+        if word in homophones:
+            homophones.remove(word)
+    return homophones

@@ -120,3 +120,7 @@ def get_pronunciation_breakdown(word):
     return letter_phone_mapping
 
 # print(get_pronunciation_breakdown("knight"))
+
+
+
+# print(get_homophones("knight"))
