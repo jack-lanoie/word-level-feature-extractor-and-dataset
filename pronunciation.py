@@ -1,7 +1,6 @@
 import pronouncing
 
 # Phone to letter dictionary
-# TODO: Remove silent letters from the mapping (e.g., "ough" from OW, "kn" from N, and "st" from S)
 PHONE_TO_LETTER = {
     "AA": ["o","a","ho"],
     "AE": ["a","ai"], # Also a_e (e.g., have)
