@@ -93,7 +93,7 @@ def get_homophones(word):
             homophones.remove(word)
     return len(homophones) > 0, homophones
 
-UNCOMMON_CUTOFF = 3.5 # zipf = word freq score, 0 rare to 7 common; below this = uncommon
+UNCOMMON_CUTOFF = 3  # Zipf = word frequency score (higher = more common); at or below this = uncommon
 
 # Function for checking if a word is uncommon in everyday english
 def uncommon_word(word):
