@@ -21,7 +21,24 @@ def difficult_orthography(word):
     return is_orthographically_difficult, visually_similar_letters_and_positions
 
 # Function for checking if a word contains vowel digraphs
-def vowel_digraph(word):
+# def vowel_digraph(word):
+#     vowel_digraphs = [
+#         "ai", "ay", "au",
+#         "ea", "ee", "ei", "ey", "eo", "eu",
+#         "ie",
+#         "oa", "oe", "oi", "oy", "oo", "ou",
+#         "ue", "ui",
+#     ]
+#     found_digraphs = []
+#     for position in range(len(word) - 1):
+#         pair = word[position:position + 2].lower()
+#         if pair in vowel_digraphs:
+#             found_digraphs.append(pair)
+#     return len(found_digraphs) > 0, found_digraphs
+
+# Function for checking if a word contains a vowel digraph
+def vowel_digraphs(word):
+    pronounced_letters_mapping = get_pronunciation_breakdown(word)
     vowel_digraphs = [
         "ai", "ay", "au",
         "ea", "ee", "ei", "ey", "eo", "eu",
@@ -30,21 +47,29 @@ def vowel_digraph(word):
         "ue", "ui",
     ]
     found_digraphs = []
-    for position in range(len(word) - 1):
-        pair = word[position:position + 2].lower()
-        if pair in vowel_digraphs:
-            found_digraphs.append(pair)
+    for (letters, starting_index, _) in pronounced_letters_mapping:
+        if letters in vowel_digraphs:
+            found_digraphs.append((letters, starting_index))
     return len(found_digraphs) > 0, found_digraphs
 
 # Function for checking if a word contains consonant digraphs
-def consonant_digraph(word):
+# def consonant_digraph(word):
+#     consonant_digraphs = {"ch", "sh", "th", "wh", "ph", "gh", "ck", "ng"}
+#     lowered = word.lower()
+#     found_digraphs = []
+#     for position in range(len(lowered) - 1):
+#         pair = lowered[position:position + 2]
+#         if pair in consonant_digraphs:
+#             found_digraphs.append(pair)
+#     return len(found_digraphs) > 0, found_digraphs
+
+def consonant_digraphs(word):
+    pronounced_letters_mapping = get_pronunciation_breakdown(word)
     consonant_digraphs = {"ch", "sh", "th", "wh", "ph", "gh", "ck", "ng"}
-    lowered = word.lower()
     found_digraphs = []
-    for position in range(len(lowered) - 1):
-        pair = lowered[position:position + 2]
-        if pair in consonant_digraphs:
-            found_digraphs.append(pair)
+    for (letters, starting_index, _) in pronounced_letters_mapping:
+        if letters in consonant_digraphs:
+            found_digraphs.append((letters, starting_index))
     return len(found_digraphs) > 0, found_digraphs
 
 def silent_letters(word):

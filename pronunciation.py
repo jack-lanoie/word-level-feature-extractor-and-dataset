@@ -9,7 +9,7 @@ PHONE_TO_LETTER = {
     "AW": ["ou","ow"], # Removed: "ough"
     "AY": ["i","y","uy","ie","ai","ei","ye","is","ay"], # Removed: "igh" and the "gh" from "eigh"
     "B": ["b","bb","pb"],
-    "CH": ["ch","tu","it","te"],  # Removed: "tch"
+    "CH": ["ch","tu","it","te","cc", "c"],  # Removed: "tch"
     "D": ["d","dd","ed","de"],
     "DH": ["th"],
     "EH": ["e","ea","u","ei","ie","ae","ai","eo","a"],
@@ -30,9 +30,9 @@ PHONE_TO_LETTER = {
     "OY": ["oi","oy"],
     "P": ["p","pp","pe"],
     "R": ["r","rr","rh"], # Removed: "wr"
-    "S": ["s","c","ss","sc","se","ce","st"], # Removed: "ps"
+    "S": ["s","c","ss","sc","se","ce","st","z"], # Removed: "ps"
     "SH": ["ti","sh","ci","ssi","ce","s","ch","sci"],
-    "T": ["t","th","ed"], # Removed: "bt" and "pt"
+    "T": ["t","th","ed", "tt", "z"], # Removed: "bt" and "pt"
     "TH": ["th"],
     "UH": ["u","oo","o","ou"],
     "UW": ["u","ou","eau","iew","eu","yu","ew","eue","oo","oe","ue","ui","ou"], # Removed: "ought"
@@ -85,6 +85,7 @@ def get_pronunciation_breakdown(word):
                     break
 
                 # If a match is not found, check if trailing letter of previous mapping can be moved to the start of the current mapping
+                # E.g., pe -> P but r -/-> ER whereas p -> P and er -> ER
                 # TODO: Consider cases where multiple trailing letters might need to be moved to the start of the current mapping
                 if letter_phone_mapping and not matched:
                     prev_letters, prev_letter_index, prev_phone = letter_phone_mapping[-1]
@@ -118,9 +119,6 @@ def get_pronunciation_breakdown(word):
             letter_index = starting_letter_index
 
     return letter_phone_mapping
-
-# print(get_pronunciation_breakdown("knight"))
-
 
 
 # print(get_homophones("knight"))
