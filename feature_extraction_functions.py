@@ -1,5 +1,4 @@
 import pronouncing
-from pronunciation import get_pronunciation_breakdown
 from wordfreq import zipf_frequency  # gen-english freq score
 
 # Function to check if a word is long (6 or more letters)

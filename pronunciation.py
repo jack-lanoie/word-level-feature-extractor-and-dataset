@@ -1,4 +1,5 @@
 import pronouncing
+from feature_extraction_functions import silent_letters
 
 # Phone to letter dictionary
 PHONE_TO_LETTER = {
@@ -30,9 +31,9 @@ PHONE_TO_LETTER = {
     "OY": ["oi","oy"],
     "P": ["p","pp","pe"],
     "R": ["r","rr","rh"], # Removed: "wr"
-    "S": ["s","c","ss","sc","se","ce","st","z"], # Removed: "ps"
+    "S": ["s","c","ss","sc","se","ce","st"], # Removed: "ps"
     "SH": ["ti","sh","ci","ssi","ce","s","ch","sci"],
-    "T": ["t","th","ed", "tt", "z"], # Removed: "bt" and "pt"
+    "T": ["t","th","ed", "tt"], # Removed: "bt" and "pt"
     "TH": ["th"],
     "UH": ["u","oo","o","ou"],
     "UW": ["u","ou","eau","iew","eu","yu","ew","eue","oo","oe","ue","ui","ou"], # Removed: "ought"
@@ -64,7 +65,149 @@ def get_pronunciations(spelling):
         #print(pronunciation)
     return pronunciation_dict
 
-def get_pronunciation_breakdown(spelling, pronunciation):
+def map_next_letters_to_phone(spelling, index, phone):
+    # Get the letters known to make this sound, longest to shortest
+    possible_letters_list = sorted(PHONE_TO_LETTER[phone], key=len, reverse=True)
+
+    # Search the word at the index for the longest string of letters that make the phone's sound
+    mapping = None
+    #while mapping is None and index < len(spelling):
+    for possible_letters in possible_letters_list:
+        #print(f"{phone}:{possible_letters}")
+        # Letters in the word match the letters known to make the sound
+        if spelling.startswith(possible_letters, index):
+            mapping = (phone, possible_letters, index)
+            #print(mapping)
+            break # Stop searching, longest string of matching letters found
+    return mapping
+
+def map_prev_letters_to_phone(spelling, letter_index, phone, phone_index, letter_phone_mapping):
+    # Check the possible letters for this phone, starting with the longest ones first
+    possible_letters = sorted(PHONE_TO_LETTER[phone], key=len, reverse=True)
+
+    # Get default no mapping
+    mapping = None
+
+    # Get previous mapping
+    prev_mapping = letter_phone_mapping[phone_index - 1]
+    prev_phone, prev_letters, prev_letter_index = prev_mapping
+    print(f"prev: {prev_mapping}:{prev_letters}")
+
+    # Get number of steps taken backwards to correct mapping
+    steps_back = 0
+
+    # If there are multiple letters
+    if len(prev_letters) > 1:
+        for i in range(1, len(prev_letters)):
+            # Trim i letters off of the end
+            remaining_prev_letters = prev_letters[:-i]
+            # Make sure the remaining letters still map to the prev phone
+            prev_is_still_match = remaining_prev_letters in PHONE_TO_LETTER[prev_phone]
+            # Check if both phones are now satisfied
+            for letters in possible_letters:
+                if spelling.startswith(letters, letter_index - i) and prev_is_still_match:
+                    mapping = (phone, letters, letter_index - i)
+                    prev_mapping = (prev_phone, remaining_prev_letters, prev_letter_index)
+                    steps_back = i
+                    break # Stop searching, matches found
+
+    return mapping, prev_mapping, steps_back
+
+def get_unusual_mappings(spelling, letter_phone_mapping):
+    temp_letter_phone_mapping = []
+    for mapping in letter_phone_mapping:
+        if mapping[1] != None:
+            temp_letter_phone_mapping.append(mapping)
+
+    _, silent = silent_letters(spelling, temp_letter_phone_mapping)
+
+    for i, phone in enumerate(letter_phone_mapping):
+        if phone[1] == None:
+            if i > 0 and letter_phone_mapping[i-1][1] != None:
+                prev_mapping = letter_phone_mapping[i-1]
+                # Add prev mapping index + num letters for expected index of this phone's letters
+                expected_index = prev_mapping[2] + len(prev_mapping[1])
+            else:
+                expected_index = 0
+
+            first_index = expected_index
+
+            letters = ""
+            for letter in silent:
+                if expected_index in letter:
+                    letters += letter[0]
+                    expected_index += 1
+
+            if letters != "":
+                letter_phone_mapping[i] = (phone[0], letters, first_index)
+
+    return letter_phone_mapping
+
+
+
+def get_letter_phone_mapping(spelling, pronunciation):
+    #letter_phone_mapping = []
+    letter_index = 0
+
+    # Get the list of phones
+    phone_list = pronunciation.split()
+    letter_phone_mapping = list(map(lambda x: (x, None), phone_list))
+
+    # See if the letters in the word match any of the possible letters for this phone
+    for i, phone in enumerate(phone_list):
+        print(phone)
+        starting_letter_index = letter_index
+        found = False # The letters that map to this phone were found
+        while not found and letter_index < len(spelling):
+            # Try mapping the next letters in the word to possible letters that make the phone's sound
+            mapping = map_next_letters_to_phone(spelling, letter_index, phone)
+
+            # If a mapping was found add it to the list + increment the index past the letters mapped
+            if mapping != None:
+                letter_phone_mapping[i] = mapping
+                letter_index += len(mapping[1])
+                found = True
+
+            # If no match was found
+            else:
+                print(f"No match found: {phone}")
+                #print(f"{letter_phone_mapping[i-1][1]}")
+                # If mappings for prior phones have been found, check if trailing letters of prev mapping could map to this phone
+                if i > 0 and letter_phone_mapping[i-1][1] != None: # Defaults to (x, None)
+                    mapping, prev_mapping, steps_back = map_prev_letters_to_phone(spelling, letter_index, phone, i, letter_phone_mapping)
+                    letter_phone_mapping[i-1] = prev_mapping
+                    if mapping != None:
+                        letter_phone_mapping[i] = mapping
+                        letter_index += len(mapping[1]) - steps_back
+                        found = True
+
+                # Check if next phone maps to current index - i.e. current phone has no letters
+                if not found and i < len(phone_list) - 1:
+                    next_phone_mapping = map_next_letters_to_phone(spelling, letter_index, phone_list[i+1])
+                    # Current letter index matches next phone - don't increment the letter_index
+                    if next_phone_mapping != None:
+                        found = True
+
+                # Either current letters are silent or it's an unusual mapping - assume silent & increment
+                # Check for unusual mapping after all other mappings found
+                if not found:
+                    letter_index += 1
+
+        if not found:
+            letter_index = starting_letter_index
+
+    letter_phone_mapping = get_unusual_mappings(spelling, letter_phone_mapping)
+    
+    final_letter_phone_mapping = []
+    for mapping in letter_phone_mapping:
+        if mapping[1] != None:
+            final_letter_phone_mapping.append(mapping)
+            
+    letter_phone_mapping = final_letter_phone_mapping
+    
+    return letter_phone_mapping
+
+def get_phone_letter_mapping(spelling, pronunciation):
     # print(f"spelling in breakdown: {spelling}")
     # print(f"pronunciation in breakdown: {pronunciation}")
     letter_phone_mapping = []
@@ -78,7 +221,7 @@ def get_pronunciation_breakdown(spelling, pronunciation):
 
         # Check the possible letters for this phone, starting with the longest ones first
         possible_letters = sorted(PHONE_TO_LETTER[phone], key=len, reverse=True)
-
+        print(possible_letters)
         # Search the word for a segment that matches the current phone
         matched = False
         while not matched and letter_index < len(spelling):
