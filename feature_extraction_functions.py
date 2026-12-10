@@ -84,7 +84,7 @@ def silent_letters(spelling, phone_letter_mapping):
 def get_homophones(spelling, stressed_pronunciations):
     homophones = []
     for pronunciation in stressed_pronunciations:
-        homophones.append(pronouncing.search(f"^{pronunciation}$"))
+        homophones += pronouncing.search(f"^{pronunciation}$")
     # Remove the original word from the list of homophones
     if spelling in homophones:
         homophones.remove(spelling)
