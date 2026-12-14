@@ -6,7 +6,7 @@ PHONE_TO_LETTER = {
     "AA": ["o","a","ho","a"],
     "AE": ["a","ai"], # Also a_e (e.g., have)
     "AH": ["u","o","oo","ou","a","i","e","ui","y"],
-    "AO": ["o","a","au","aw","ou","au"], # Removed: "gh" from "ough" and "gh" from "augh"
+    "AO": ["o","a","au","aw","ou","au","oa"], # Removed: "gh" from "ough" and "gh" from "augh" Added: "oa"
     "AW": ["ou","ow"], # Removed: "ough"
     "AY": ["i","y","uy","ie","ai","ei","ye","is","ay"], # Removed: "igh" and the "gh" from "eigh"
     "B": ["b","bb","pb"],
@@ -257,23 +257,36 @@ def improved_mapping(spelling, pronunciation):
     # print(candidate_letter_phone_mappings)
 
     current_position_in_word = 0
-    for phone_index, (phone, candidate_letters) in enumerate(candidate_letter_phone_mappings):
-        # print("----------------------------------")
-        # print(f"Current position: {current_position_in_word}")
-        # print(f"Phone: {phone}")
-        # print(f"Candidates: {candidate_letters}")
+    prev_position_in_word = 0
+    checkpoint_position_in_word = 0
+    phone_index = 0
+    while phone_index < len(candidate_letter_phone_mappings):
+        tried_ignoring_next_min = False
+        tried_new_letters = False
+        match_found = False
+        phone, candidate_letters = candidate_letter_phone_mappings[phone_index]
+
+        # print(spelling)
+        print("----------------------------------")
+        print(f"Current position: {current_position_in_word}")
+        print(f"Phone: {phone}")
+        print(f"Candidates: {candidate_letters}")
+        print(letter_phone_mapping)
+        # print([x for x in candidate_letters if x not in {(y[1],y[2]) for y in letter_phone_mapping if len(y) == 3}])
         # If any letters were found in the word that are known to map to this phone
-        if len(candidate_letters) > 0:
-            # print("Enough letters")
+        if len([x for x in candidate_letters if x not in {(y[1],y[2]) for y in letter_phone_mapping if len(y) == 3}]) > 0:
+            # print("Enough letters") 
             # Look through the candidate letters (by index from longest to shortest at each index)
             for letters, letter_position_in_word in candidate_letters:
                 # print(letters)
+                print(f"Current pos: {current_position_in_word}")
+                print(f"Letter pos: {letter_position_in_word}")
                 # If the candidate letters are at or past the current position in the word
                 if letter_position_in_word >= current_position_in_word:
                     # print("At or past current position")
-                    # print(f"Pos of last char: {letter_position_in_word + len(letters) - 1}")
-                    # print(f"Min next: {min_next_mapping_position(spelling, candidate_letter_phone_mappings, phone_index, current_position_in_word)}")
-                    # print(f"Position of last char in word: {len(spelling) - 1}")
+                    print(f"Pos of last char: {letter_position_in_word + len(letters) - 1}")
+                    print(f"Min next: {min_next_mapping_position(spelling, candidate_letter_phone_mappings, phone_index, current_position_in_word)}")
+                    print(f"Position of last char in word: {len(spelling) - 1}")
                     # If there is a phone after this one, make sure this mapping comes before it's mapping
                     if (letter_position_in_word + len(letters) - 1 < min_next_mapping_position(
                         spelling, 
@@ -282,16 +295,66 @@ def improved_mapping(spelling, pronunciation):
                         current_position_in_word) 
                         or
                         letter_position_in_word + len(letters) - 1 == len(spelling) - 1):
-                        # print(f"Selected letters: {letters}")
+                        print(f"Selected letters: {letters}")
                         # print(letter_position_in_word)
                         # Save this mapping to the letter/phone mapping list
                         letter_phone_mapping += [(phone, letters, letter_position_in_word)]
                         # print(letters)
                         # print(letter_position_in_word)
+                        checkpoint_position_in_word = prev_position_in_word
+                        prev_position_in_word = current_position_in_word
                         current_position_in_word = letter_position_in_word + len(letters)
+                        # print(current_position_in_word)
+                        phone_index += 1
+                        match_found = True
                         break
+
+            # First assume the attempted mapping is correct and being blocked by next mapping position min
+            if match_found == False:
+                print("tried ignoring next min position")
+                for letters, letter_position_in_word in candidate_letters:
+                    if letter_position_in_word >= current_position_in_word:
+                        if tried_ignoring_next_min == False:
+                            letter_phone_mapping += [(phone, letters, letter_position_in_word)]
+                            checkpoint_position_in_word = prev_position_in_word
+                            prev_position_in_word = current_position_in_word
+                            current_position_in_word = letter_position_in_word + len(letters)
+                            phone_index += 1
+                            match_found = True
+                            break
+            
+            # ! This should be more iterative in case the solution isn't the next one selected
+            # If there is no match but there were candidates, assume previous mapping is incorrect
+            if tried_new_letters == False and match_found == False and phone_index != 0:
+                print("Tried resetting")
+                # print(phone)
+                tried_new_letters = True
+                prev_candidates = candidate_letter_phone_mappings[phone_index - 1]
+                prev_selected = letter_phone_mapping[-1]
+                # If there were other options
+                if len(prev_candidates[1]) > 1:
+                    # The valid options are those that came before the one that was previously selected 
+                    remaining_candidates = [x for x in prev_candidates[1] if x[1] != prev_selected[1] and x[1] < prev_selected[2]]
+                    # print(remaining_candidates)
+                    if len(remaining_candidates) == 0:
+                        continue
+                    # Revert current position
+                    current_position_in_word = checkpoint_position_in_word
+                    prev_position_in_word = checkpoint_position_in_word
+                    # Retry finding mapping, ignoring next mapping min position
+                    for letters, letter_position_in_word in remaining_candidates:
+                        if letter_position_in_word >= current_position_in_word:
+                            # print(f"Re-selected letters: {letters}")
+                            letter_phone_mapping[-1] = (phone, letters, letter_position_in_word)
+                            current_position_in_word = letter_position_in_word + len(letters)
+                            break
         else:
-            letter_phone_mapping += [(phone, None)]
+            if len(letter_phone_mapping) == 0:
+                pos = 0
+            else:
+                pos = letter_phone_mapping[-1][2]
+            letter_phone_mapping += [(phone, None, pos)]
+            phone_index += 1
 
     letter_phone_mapping = get_unusual_mappings(spelling, letter_phone_mapping)
         
@@ -301,6 +364,8 @@ def improved_mapping(spelling, pronunciation):
             final_letter_phone_mapping.append(mapping)
             
     letter_phone_mapping = final_letter_phone_mapping
+
+    # print(letter_phone_mapping)
 
     return letter_phone_mapping
 
@@ -373,4 +438,4 @@ def improved_mapping(spelling, pronunciation):
 #     return letter_phone_mapping
 
 
-improved_mapping("abatement",'AH B EY T M AH N T')
+# improved_mapping("abbruzzese",'AA B R UW T S EY Z IY')

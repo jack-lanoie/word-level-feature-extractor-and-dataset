@@ -45,7 +45,7 @@ def vowel_digraphs(phone_letter_mapping):
         "ue", "ui",
     ]
     found_digraphs = []
-    for (letters, starting_index, _) in phone_letter_mapping:
+    for (_, letters, starting_index) in phone_letter_mapping:
         if letters in vowel_digraphs:
             found_digraphs.append((letters, starting_index))
     return len(found_digraphs) > 0, found_digraphs
@@ -64,7 +64,7 @@ def vowel_digraphs(phone_letter_mapping):
 def consonant_digraphs(phone_letter_mapping):
     consonant_digraphs = {"ch", "sh", "th", "wh", "ph", "gh", "ck", "ng"}
     found_digraphs = []
-    for (letters, starting_index, _) in phone_letter_mapping:
+    for (_, letters, starting_index) in phone_letter_mapping:
         if letters in consonant_digraphs:
             found_digraphs.append((letters, starting_index))
     return len(found_digraphs) > 0, found_digraphs

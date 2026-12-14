@@ -1,0 +1,34 @@
+[
+  {
+    "spelling": "linerboard",
+    "pronunciation": "L AY N ER B AO R D",
+    "long_word": true,
+    "length": 10,
+    "has_difficult_orthography": true,
+    "orthographically_difficult_letter(s)": [
+      {
+        "letter": "b",
+        "position": 5
+      },
+      {
+        "letter": "d",
+        "position": 9
+      }
+    ],
+    "has_vowel_digraph(s)": true,
+    "vowel_digraphs": [
+      {
+        "letters": "oa",
+        "position": 6
+      }
+    ],
+    "has_consonant_digraph(s)": false,
+    "consonant_digraph(s)": [],
+    "has_silent_letter(s)": false,
+    "silent_letter(s)": [],
+    "has_homophone(s)": false,
+    "homophone(s)": [],
+    "uncommon_word": true,
+    "Zipf_score": 1.01
+  }
+]

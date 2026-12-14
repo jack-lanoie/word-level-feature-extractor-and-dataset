@@ -8,7 +8,7 @@ class Word:
         self.spelling_alpha_only = spelling_alpha_only
         self.pronunciation = pronunciation
         self.stressed_pronunciations = stressed_pronunciations
-        self.letter_phone_mapping = improved_mapping(spelling_alpha_only, pronunciation)
+        self.letter_phone_mapping = get_letter_phone_mapping(spelling_alpha_only, pronunciation)
         self.is_word_long, self.word_length = long_word(spelling_alpha_only)
         self.has_difficult_orthography, self.orthographically_difficult_letters = difficult_orthography(spelling_alpha_only)
         self.has_vowel_digraph, self.vowel_digraphs = vowel_digraphs(self.letter_phone_mapping)
@@ -81,7 +81,7 @@ class Word:
 def get_word_features(spelling):
     spelling = spelling.lower()
     # print(spelling)
-    spelling_alpha_only = "".join(c for c in spelling if c.isalpha())
+    spelling_alpha_only = "".join(char for char in spelling if char.isalpha())
     # print(spelling_alpha_only)
     pronunciations = get_pronunciations(spelling)
     # print(pronunciations)
@@ -98,6 +98,7 @@ def get_cmu_corpus():
     corpus = [] # List of every word in the corpus
     n = 1
     i = 0
+    print(len(pronouncing.pronunciations))
     for word in pronouncing.pronunciations:
         i += 1
         # Print progress % updates
@@ -111,7 +112,3 @@ def get_cmu_corpus():
             corpus.append(spelling)
 
     return corpus
-
-word = "knight"
-print(get_word_features(word)[0].dict)
-print(get_word_features(word)[0].letter_phone_mapping)
