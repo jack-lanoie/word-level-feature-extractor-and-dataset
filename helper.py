@@ -98,7 +98,6 @@ def get_cmu_corpus():
     corpus = [] # List of every word in the corpus
     n = 1
     i = 0
-    print(len(pronouncing.pronunciations))
     for word in pronouncing.pronunciations:
         i += 1
         # Print progress % updates

@@ -1,34 +1,42 @@
 [
   {
-    "spelling": "linerboard",
-    "pronunciation": "L AY N ER B AO R D",
+    "spelling": "should",
+    "pronunciation": "SH UH D",
     "long_word": true,
-    "length": 10,
+    "length": 6,
     "has_difficult_orthography": true,
     "orthographically_difficult_letter(s)": [
       {
-        "letter": "b",
-        "position": 5
-      },
-      {
         "letter": "d",
-        "position": 9
+        "position": 5
       }
     ],
     "has_vowel_digraph(s)": true,
     "vowel_digraphs": [
       {
-        "letters": "oa",
-        "position": 6
+        "letters": "ou",
+        "position": 2
       }
     ],
-    "has_consonant_digraph(s)": false,
-    "consonant_digraph(s)": [],
-    "has_silent_letter(s)": false,
-    "silent_letter(s)": [],
-    "has_homophone(s)": false,
-    "homophone(s)": [],
-    "uncommon_word": true,
-    "Zipf_score": 1.01
+    "has_consonant_digraph(s)": true,
+    "consonant_digraph(s)": [
+      {
+        "letters": "sh",
+        "position": 0
+      }
+    ],
+    "has_silent_letter(s)": true,
+    "silent_letter(s)": [
+      {
+        "letter": "l",
+        "position": 4
+      }
+    ],
+    "has_homophone(s)": true,
+    "homophone(s)": [
+      "schuld"
+    ],
+    "uncommon_word": false,
+    "Zipf_score": 5.99
   }
 ]

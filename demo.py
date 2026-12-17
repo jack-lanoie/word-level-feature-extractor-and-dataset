@@ -1,7 +1,7 @@
 import json
 from helper import get_word_features
 
-test_words = get_word_features("linerboard")
+test_words = get_word_features("should")
 
 test_list = [word.dict for word in test_words]
 
